@@ -1,5 +1,13 @@
 # dsh-image-search
 
+> **兼容性修复版 / Compatibility-fixed fork（v0.1.1）**
+>
+> 原版（[zimai233/dsh-image-search](https://github.com/zimai233/dsh-image-search)）把 `@deepseek-ai/dsh-tools` 写成硬依赖 `^0.0.1-rc.1`。安装时 pnpm 会把旧版核心包装进 profile 的 `node_modules` 根目录，覆盖 DSH 自带的版本；旧版不提供 `tools` 服务，所有依赖它的插件（`tool-executor-native`、`agent-loop`、`mcp-manager` 等）会卡在 waiting for services，DSH 启动失败。
+>
+> 本版把它改成**可选的 peer 依赖**（`peerDependenciesMeta.optional = true`），不再参与安装，也不会覆盖宿主核心包。
+>
+> 原版为 MIT，版权归原作者；本 fork 只做依赖声明修复与文档维护。
+
 多引擎反向图片搜索聚合器，为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 而生。
 
 Multi-engine reverse image search aggregator for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
@@ -25,12 +33,14 @@ The vision ecosystem has OCR and UI restoration, but **nobody aggregates multi-e
 ## 安装 / Install
 
 ```bash
-# from npm
-dsh plugin --profile myprofile add dsh-image-search
+# 从本仓库安装（已修复依赖声明）
+dsh plugin --profile <profile> add github:EternalSparks/dsh-image-search
 
-# from GitHub (lock the commit for supply-chain hygiene)
-dsh plugin --profile myprofile add github:zimai233/dsh-image-search#<sha>
+# 锁定 commit（供应链更稳）
+dsh plugin --profile <profile> add github:EternalSparks/dsh-image-search#<sha>
 ```
+
+> 如果你在 DSH 里已经装过原版并因此启动失败，请先移除 profile 里残留的 `@deepseek-ai/dsh-tools@0.0.1-rc.1`，再改成本仓库的地址。
 
 ## 用法 / Usage
 
@@ -97,6 +107,15 @@ npm test          # node:test 直接跑纯核心函数 buildEngineUrls / groupEn
 npm run pack      # dry-run publish (pnpm pack equivalent)
 ```
 
+## 变更记录 / Changelog
+
+### 0.1.1
+- **修复**：`@deepseek-ai/dsh-tools` 从硬依赖（`^0.0.1-rc.1`）改为可选 peer 依赖，不再覆盖 DSH 核心包、不再导致宿主启动失败。
+- **文档**：安装命令改为指向本仓库；补充故障说明与迁移提示。
+
+### 0.1.0
+- 初始版本，作者 [zimai233](https://github.com/zimai233)。
+
 ## 许可证 / License
 
-MIT
+MIT。原作者版权与许可全文见 [LICENSE](./LICENSE)。
