@@ -1,3 +1,3 @@
 - insert:
     - id: image-search
-      name: dsh-image-search
+      name: '@eternalsparks/dsh-image-search'
