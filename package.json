@@ -1,5 +1,5 @@
 {
-  "name": "dsh-image-search",
+  "name": "@eternalsparks/dsh-image-search",
   "version": "0.1.1",
   "description": "Multi-engine reverse image search aggregator for DeepSeek Harness. Turn one public image URL into Google Lens / Baidu / Yandex / TinEye / SauceNAO / IQDB / Ascii2d search links.",
   "type": "module",
@@ -7,6 +7,10 @@
   "files": ["src", "cordis.patch.yml", "README.md", "LICENSE"],
   "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "image-search", "reverse-image", "vision", "search", "aggregator"],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EternalSparks/dsh-image-search.git"
+  },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.0",
     "@deepseek-ai/dsh-tools": ">=0.1.0-rc.7"
