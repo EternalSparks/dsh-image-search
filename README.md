@@ -98,6 +98,9 @@ dsh plugin --profile <profile> add github:EternalSparks/dsh-image-search
 
 ## 变更记录 / Changelog
 
+### 0.2.1
+- 修复 `cordis.patch.yml` 的 UTF-8 BOM，确保 DSH 0.4.x 能正常解析并加载插件。
+
 ### 0.2.0
 - 集成 `image_search`（百度识图真实以图搜图）和 `image_download`，并附带 `image-search` skill。
 - 依赖 `playwright@1.59.1`（非核心包）；修复与 DSH 0.4.x 的兼容性声明，`@deepseek-ai/dsh-tools` 保持 optional peer。
