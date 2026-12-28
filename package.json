@@ -1,6 +1,6 @@
 {
   "name": "@eternalsparks/dsh-image-search",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Reverse image search for DeepSeek Harness: build search links across 9 engines, or run a real Baidu reverse-image lookup from a local or remote image.",
   "type": "module",
   "main": "src/index.js",
