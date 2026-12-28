@@ -1,0 +1,21 @@
+dsh-image-search
+
+Original multi-engine reverse-image URL tools by zimai233 (MIT).
+
+Search-by-image functionality (image_search, image_download, Baidu engine and
+browser launcher) adapted from dsh-reverse-image-search by the
+dsh-zcode-plugins contributors (MIT).
+
+Original project: https://github.com/Adamaik/dsh-zcode-plugins
+
+Engine:
+- Baidu 识图 (graph.baidu.com). The plugin drives the public web page with a
+  real browser: it opens the entry page, hands the query image to the page's
+  file input, and reads the recognition phrase, the similar-image grid, and any
+  external page links from the rendered result. Baidu publishes no keyless
+  reverse-image API, so the page is the interface. Baidu may change its layout,
+  rate-limit, or temporarily disable the service; the tool reports what it
+  actually saw and never fabricates a match.
+
+Third-party services: the plugin sends only the image the caller supplies. No
+credentials, no proxy, and no tracking are configured.
