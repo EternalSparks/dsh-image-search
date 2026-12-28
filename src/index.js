@@ -1,19 +1,37 @@
 /**
- * dsh-image-search — multi-engine reverse image search aggregator for DeepSeek Harness.
+ * dsh-image-search — multi-engine reverse image search for DeepSeek Harness.
  *
- * The vision ecosystem does OCR and UI restoration, but nothing aggregates
- * reverse-image lookups across Google Lens / Baidu / Yandex / TinEye / Bing /
- * Sogou / SauceNAO / IQDB / Ascii2d. This plugin is the aggregation wedge: it
- * turns a single public image URL into one search URL per engine — pure URL
- * construction, zero network calls, dependency-free.
+ * Two layers in one plugin:
+ * - URL tools: turn a public image URL into search links for Google Lens /
+ *   Baidu / Yandex / TinEye / Bing / Sogou / SauceNAO / IQDB / Ascii2d.
+ * - Search-by-image tools: drive Baidu 识图 with a real browser and return the
+ *   recognition phrase, similar images and matching pages.
  *
  * Pure ESM, zero build step — the published package is the runtime code.
  */
 
+import { readFileSync } from 'node:fs'
+import { resolve as resolveNodePath } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { createSearchTools } from './search-tools.js'
 
 export const name = 'dsh-image-search'
 export const inject = ['tools']
+
+const SKILL_DIR = new URL('../skills/image-search/', import.meta.url)
+const SKILL_DESCRIPTION =
+  'Search by image (reverse image search): identify where a picture comes from and what it shows. ' +
+  'Use when the user supplies an image and asks what it is, who it belongs to, or where it came from, ' +
+  'or when an avatar, screenshot, photo, or product picture needs a source.'
+
+function skillBody(text) {
+  if (!text.startsWith('---')) return text
+  const end = text.indexOf('\n---', 3)
+  if (end === -1) return text
+  const bodyStart = text.indexOf('\n', end + 1)
+  return bodyStart === -1 ? '' : text.slice(bodyStart + 1)
+}
 
 // ---------------------------------------------------------------- pure core
 
@@ -79,6 +97,22 @@ export function groupEngines() {
 const renderText = (_args, value) => [{ type: 'text', text: value }]
 
 export function apply(ctx) {
+  try {
+    const skills = typeof ctx.get === 'function' ? ctx.get('skills') : ctx.skills
+    if (skills?.register) {
+      skills.register({
+        name: 'image-search',
+        description: SKILL_DESCRIPTION,
+        content: skillBody(readFileSync(new URL('SKILL.md', SKILL_DIR), 'utf8')),
+        resourceBase: { kind: 'directory', path: fileURLToPath(SKILL_DIR) },
+        provider: 'dsh-image-search',
+        source: 'bundled',
+      })
+    }
+  } catch (error) {
+    console.warn('[dsh-image-search] skill registration skipped:', error)
+  }
+
   ctx.tools.register(defineTool({
     name: 'image_search_urls',
     description:
@@ -142,4 +176,13 @@ export function apply(ctx) {
       ].join('\n')
     },
   }))
+
+  const resolveOutput = async (target, exec) => {
+    const cwd = exec?.agent?.session?.header?.cwd
+    const fs = typeof ctx.get === 'function' ? (ctx.get('fs') ?? ctx.fs) : ctx.fs
+    if (!fs) return resolveNodePath(cwd ?? process.cwd(), target)
+    const options = { ...(cwd ? { cwd } : {}), ...(exec?.signal ? { signal: exec.signal } : {}) }
+    return fs.processPath(await fs.resolve(target, options))
+  }
+  for (const tool of createSearchTools(resolveOutput)) ctx.tools.register(tool)
 }
