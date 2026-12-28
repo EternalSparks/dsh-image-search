@@ -44,7 +44,7 @@ test('unknown engine id is skipped gracefully', () => {
 test('package declares playwright dependency and no hard DSH core dependency', () => {
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   assert.equal(pkg.name, '@eternalsparks/dsh-image-search')
-  assert.equal(pkg.version, '0.2.0')
+  assert.equal(pkg.version, '0.2.1')
   assert.equal(pkg.dependencies.playwright, '1.59.1')
   for (const key of Object.keys(pkg.dependencies ?? {})) assert.ok(!key.startsWith('@deepseek-ai/'))
 })
